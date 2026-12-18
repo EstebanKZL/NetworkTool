@@ -2,6 +2,26 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) · Versionado: [SemVer](https://semver.org/lang/es/).
 
+## Sin publicar
+
+Orden del proyecto. La app hace exactamente lo mismo.
+
+### Movido
+- `build/` → `scripts/` (`_common.py`, `build_windows.py`, `build_linux.py`, `installer.iss`).
+- `THIRD-PARTY.md` → `licenses/README.md`.
+- Los ejecutables ahora salen en `dist/ejecutables_vX.Y.Z/` (antes `dist/release/`), con su
+  `SHA256SUMS.txt`. Armar una variante ya no borra las demás.
+
+### Cambiado
+- `README.md` es la guía única: instalar, usar, carpetas, comandos y publicar.
+- `CONTRIBUTING.md`, más corto: solo las reglas del código.
+- `release.yml` y `.gitignore`, con las rutas nuevas.
+
+### Quitado
+- `Install.md` y `Usage.md` (su contenido está en el `README.md`).
+- Código que nada usaba: cuatro funciones (en `qt_compat.py`, `workers.py`, `net/discovery.py`
+  y `ui/filebrowser.py`) y 19 textos de `strings.py`.
+
 ## [7.4.0] - 2026-11-14
 
 Primera versión publicada en GitHub.

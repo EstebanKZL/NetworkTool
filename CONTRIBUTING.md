@@ -3,37 +3,21 @@
 Gracias por querer mejorar NetworkTool. Antes de un cambio grande, abrí un *issue* para
 conversarlo.
 
-## Preparar el entorno
-
-```bash
-pip install -r requirements-dev.txt
-```
-
-```bash
-python src/main.py --debug
-```
-
-Python 3.9+ con PySide6. La línea de Windows 7 usa Python 3.8 con PySide2: el código
-tiene que seguir funcionando ahí (sin sintaxis ni funciones de 3.9+).
+Cómo instalar, abrir, probar y publicar está en el
+[README](README.md#para-programadores). Acá van las reglas del código.
 
 ## Antes de abrir un Pull Request
 
-```bash
-python -m unittest discover -s tests
-```
+1. `python -m unittest discover -s tests` sin fallas. No tocan la red real ni la
+   configuración IP: levantan servidores SSH, SFTP y Telnet locales.
+2. `python -m pyflakes src tests scripts` limpio (se ignoran los avisos de `qt_compat.py`).
+3. `python tests/smoke_ui.py` sin errores.
+4. El código sigue andando en Python 3.8 con PySide2 (línea de Windows 7): sin sintaxis
+   ni funciones de 3.9+.
 
-```bash
-python -m pyflakes src tests
-```
+GitHub corre las pruebas con PySide6 y con PySide2 (Python 3.8, 32 bits).
 
-```bash
-QT_QPA_PLATFORM=offscreen python tests/smoke_ui.py
-```
-
-Los tests no tocan la red real ni la configuración IP: levantan servidores SSH, SFTP y
-Telnet locales. El CI los corre con PySide6 y con PySide2 (Python 3.8, 32 bits).
-
-## Estructura
+## Cómo está armado el código
 
 ```
 src/main.py                  punto de entrada
@@ -54,8 +38,6 @@ src/networktool/
   ui/terminal.py             terminal (pyte) + SSH (paramiko), Telnet y local (pywinpty)
   ui/filebrowser.py          explorador SFTP / FTP / WSL
   ui/dialogs.py, ui/tools_window.py, ui/widgets.py
-tests/                       tests unitarios y prueba de humo de la interfaz
-build/                       compilación con Nuitka, instalador (Inno Setup) y AppImage
 ```
 
 ## Reglas de la interfaz
@@ -88,9 +70,3 @@ build/                       compilación con Nuitka, instalador (Inno Setup) y 
 - No cambiar la IP sin pasar por `apply_ip_config_async` (pide Administrador, guarda
   historial y revierte si falla).
 - No agregar datos personales, de clientes ni funciones de una empresa en particular.
-
-## Versiones y publicación
-
-La versión está **solo** en el archivo `VERSION`. Para publicar: actualizar `VERSION` y
-`CHANGELOG.md`, y subir el tag `vX.Y.Z`; GitHub Actions compila todas las plataformas,
-prueba cada ejecutable y crea el release con `SHA256SUMS.txt`.

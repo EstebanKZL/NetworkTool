@@ -5,7 +5,7 @@
 #   win7-x64      Python 3.8  + PySide2   Windows 7 a 11, 64 bits      portable.zip + setup.exe
 #   win7-x86      Python 3.8  + PySide2   Windows 7 a 11, 32 bits      portable.zip + setup.exe
 #   linux-x86_64  Ubuntu 22.04 + PySide6  AppImage (glibc 2.35+)
-# La línea win7 lleva la Universal CRT junto al .exe (build/build_windows.py).
+# La línea win7 lleva la Universal CRT junto al .exe (scripts/build_windows.py).
 # Cada ejecutable pasa el autodiagnóstico (--selftest) y abre la interfaz real
 # (NETWORKTOOL_SMOKE_TEST=1) antes de publicarse.
 name: Release
@@ -77,8 +77,11 @@ jobs:
       - name: Inno Setup
         shell: pwsh
         run: if (-not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Carpeta de los ejecutables
+        shell: bash
+        run: echo "SALIDA=dist/ejecutables_v$(tr -d '\r\n' < VERSION)" >> "$GITHUB_ENV"
       - name: Compilar (Nuitka + Inno Setup)
-        run: python build/build_windows.py
+        run: python scripts/build_windows.py
       - name: Autodiagnóstico del ejecutable compilado
         shell: pwsh
         run: |
@@ -96,7 +99,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: dist/release/*
+          path: ${{ env.SALIDA }}/NetworkTool-*
           if-no-files-found: error
 
   linux:
@@ -123,20 +126,23 @@ jobs:
           curl -fsSL --retry 5 -o appimagetool https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
           echo "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0  appimagetool" | sha256sum -c -
           chmod +x appimagetool
+      - name: Carpeta de los ejecutables
+        shell: bash
+        run: echo "SALIDA=dist/ejecutables_v$(tr -d '\r\n' < VERSION)" >> "$GITHUB_ENV"
       - name: Compilar (Nuitka + AppImage)
-        run: python build/build_linux.py --appimagetool ./appimagetool
+        run: python scripts/build_linux.py --appimagetool ./appimagetool
       - name: Autodiagnóstico y prueba de humo del AppImage
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
         run: |
-          chmod +x dist/release/*.AppImage
-          APP=$(ls dist/release/*.AppImage)
+          chmod +x "$SALIDA"/*.AppImage
+          APP=$(ls "$SALIDA"/*.AppImage)
           xvfb-run -a timeout 120 "$APP" --selftest selftest.json; rc=$?; cat selftest.json; test $rc -eq 0
           NETWORKTOOL_SMOKE_TEST=1 xvfb-run -a timeout 120 "$APP"
       - uses: actions/upload-artifact@v4
         with:
           name: linux-x86_64
-          path: dist/release/*
+          path: ${{ env.SALIDA }}/NetworkTool-*
           if-no-files-found: error
 
   publicar:

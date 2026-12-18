@@ -108,9 +108,6 @@ def _tcp_probe(ip: str, ports=_ALIVE_TCP_PORTS, timeout: float = 1.0) -> bool:
             try: s.close()
             except Exception: pass
 
-def is_host_alive(ip: str) -> bool:
-    return _tcp_probe(ip) or _ping_once(ip)
-
 def get_mac(ip: str) -> str:
     mac = read_arp_table().get(ip)
     if not mac and IS_WINDOWS:

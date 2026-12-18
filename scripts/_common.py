@@ -2,6 +2,7 @@
 
 Tiene que correr con Python 3.8 (línea de Windows 7/8) y con Python 3.11+ (Linux, Windows 10/11).
 """
+import hashlib
 import importlib.util
 import os
 import shutil
@@ -11,12 +12,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-BUILD = DIST / "nuitka"
-RELEASE = DIST / "release"                 # lo que se sube al release y nada más
+BUILD = DIST / "nuitka"                     # intermedio: se puede borrar
 APP_NAME = "NetworkTool"                   # nombre visible
 APP_ARTIFACT = "NetworkTool"               # nombre de los archivos publicados
 COMPANY = "EstebanKZL"
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+RELEASE = DIST / ("ejecutables_v" + VERSION)   # los ejecutables terminados y SHA256SUMS.txt
 
 
 def artifact(system: str, arch: str, kind: str, ext: str) -> Path:
@@ -74,14 +75,28 @@ def run(cmd: list, dry_run: bool, env: dict = None) -> None:
 
 
 def clean(dry_run: bool) -> None:
-    """Build limpio: no se cuela nada de una compilación anterior."""
-    print("Limpiando {}".format(DIST))
+    """Compilación limpia. No borra los ejecutables ya armados: cada variante se arma con
+    un Python distinto y todas van a la misma carpeta."""
+    print("Limpiando {}".format(BUILD))
     if not dry_run:
-        shutil.rmtree(str(DIST), ignore_errors=True)
-        RELEASE.mkdir(parents=True)
+        shutil.rmtree(str(BUILD), ignore_errors=True)
+        RELEASE.mkdir(parents=True, exist_ok=True)
 
 
-def list_release() -> None:
-    if RELEASE.exists():
-        for f in sorted(RELEASE.iterdir()):
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(str(path), "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def finish_release(dry_run: bool) -> None:
+    """Escribe SHA256SUMS.txt con todos los ejecutables de la carpeta y los muestra."""
+    if dry_run or not RELEASE.exists():
+        return
+    files = sorted(f for f in RELEASE.iterdir() if f.name.startswith(APP_ARTIFACT + "-"))
+    with open(str(RELEASE / "SHA256SUMS.txt"), "w", encoding="utf-8", newline="\n") as fh:
+        for f in files:
+            fh.write("{}  {}\n".format(_sha256(f), f.name))
             print("  {}  ({:.1f} MB)".format(f.name, f.stat().st_size / 1e6))

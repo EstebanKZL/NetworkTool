@@ -111,13 +111,6 @@ def _global_pos(event):
     return event.globalPos()
 
 
-def _event_pos(event):
-    """Posición local del mouse. PySide6: position().toPoint() | PySide2: pos()."""
-    if hasattr(event, "position"):
-        return event.position().toPoint()
-    return event.pos()
-
-
 _gpos = _global_pos
 
 

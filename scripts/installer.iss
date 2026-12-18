@@ -1,7 +1,7 @@
 ; Instalador de Windows (Inno Setup 6).
-; Lo llama build/build_windows.py con los valores de la build:
+; Lo llama scripts/build_windows.py con los valores de la build:
 ;   ISCC /DAppVersion=1.0.0 /DArch=x64 /DMinWin=10.0 /DSourceDir=dist\nuitka\main.dist
-;        /DOutputDir=dist\release /DOutputName=NetworkTool-7.4.0-win-x64-setup build\installer.iss
+;        /DOutputDir=dist\ejecutables_v1.0.0 /DOutputName=NetworkTool-1.0.0-win-x64-setup scripts\installer.iss
 ; Un instalador por línea y arquitectura: win-x64 (MinWin 10.0), win7-x64 y win7-x86
 ; (MinWin 6.1sp1; la x86 sirve también en Windows 10/11 de 32 bits).
 
@@ -21,7 +21,7 @@
   #define SourceDir "..\dist\nuitka\main.dist"
 #endif
 #ifndef OutputDir
-  #define OutputDir "..\dist\release"
+  #define OutputDir "..\dist\ejecutables_v" + AppVersion
 #endif
 #ifndef OutputName
   #define OutputName "NetworkTool-" + AppVersion + "-win-" + Arch + "-setup"

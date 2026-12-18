@@ -6,8 +6,8 @@ La carpeta autocontenida de Nuitka trae Python, Qt y las librerías; se arma el
 AppDir y se empaqueta con appimagetool.
 
 Uso:
-  python build/build_linux.py --appimagetool ./appimagetool             # compilar + AppImage
-  python build/build_linux.py --standalone-only                         # solo compilar
+  python scripts/build_linux.py --appimagetool ./appimagetool             # compilar + AppImage
+  python scripts/build_linux.py --standalone-only                         # solo compilar
 """
 import argparse
 import os
@@ -17,7 +17,7 @@ import stat
 import sys
 from pathlib import Path
 
-from _common import (APP_ARTIFACT, APP_NAME, BUILD, ROOT, VERSION, artifact, clean, list_release,
+from _common import (APP_ARTIFACT, APP_NAME, BUILD, ROOT, VERSION, artifact, clean, finish_release,
                      nuitka_base, qt_backend, run, standalone_dir, RELEASE)
 
 DESKTOP = """[Desktop Entry]
@@ -88,7 +88,7 @@ def main() -> int:
         run(nuitka_base(BUILD, ["--linux-icon={}".format(ROOT / "assets" / "icon.png")], qt), args.dry_run)
         if not args.standalone_only:
             package(standalone_dir(), target_arch, args.appimagetool, args.dry_run)
-    list_release()
+    finish_release(args.dry_run)
     return 0
 
 

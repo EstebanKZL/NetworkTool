@@ -1,6 +1,6 @@
 # ── Salida de builds y empaquetado ──
 /dist/
-/build/*/
+/build/
 *.spec
 *.exe
 *.msi

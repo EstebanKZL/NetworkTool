@@ -1518,9 +1518,6 @@ class FileBrowserTab(QWidget):
         if folder:
             self.upload_paths([folder])
 
-    def upload_files(self, files: List[str]) -> None:     # compatibilidad
-        self.upload_paths(files)
-
     def upload_paths(self, paths: List[str]) -> None:
         if not self.is_connected or not paths:
             return

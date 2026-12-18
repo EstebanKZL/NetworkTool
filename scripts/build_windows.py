@@ -8,7 +8,7 @@ La línea la define el Python con el que se corre este script:
                          -> win7-x86    Windows 7, 8, 10 y 11, 32 bits
                             (PySide6 no existe en 32 bits)
 
-Salida en dist/release/:
+Salida en dist/ejecutables_v<ver>/ (más SHA256SUMS.txt):
   NetworkTool-<ver>-<win|win7>-<x64|x86>-portable.zip
   NetworkTool-<ver>-<win|win7>-<x64|x86>-setup.exe
 
@@ -17,7 +17,7 @@ marca a veces el onefile como "potencialmente no deseado" (falso positivo), tard
 más en abrir y en Windows 7 las DLL de la Universal CRT tienen que estar al lado
 del .exe desde el arranque.
 
-Uso:  python build/build_windows.py [--no-installer] [--dry-run]
+Uso:  python scripts/build_windows.py [--no-installer] [--dry-run]
 """
 import argparse
 import os
@@ -27,7 +27,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from _common import (APP_ARTIFACT, APP_NAME, COMPANY, ROOT, VERSION, artifact, clean, list_release,
+from _common import (APP_ARTIFACT, APP_NAME, COMPANY, ROOT, VERSION, artifact, clean, finish_release,
                      numeric_version, nuitka_base, qt_backend, run, standalone_dir, BUILD)
 
 ISCC_CANDIDATES = (r"C:\Program Files (x86)\Inno Setup 6\ISCC.exe", r"C:\Program Files\Inno Setup 6\ISCC.exe")
@@ -126,9 +126,9 @@ def main() -> int:
         run([iscc or "ISCC.exe", "/Q", "/DAppVersion=" + VERSION, "/DArch=" + arch(),
              "/DMinWin=" + ("6.1sp1" if legacy else "10.0"),
              "/DSourceDir={}".format(folder), "/DOutputDir={}".format(setup.parent),
-             "/DOutputName=" + setup.stem, str(ROOT / "build" / "installer.iss")], args.dry_run)
+             "/DOutputName=" + setup.stem, str(ROOT / "scripts" / "installer.iss")], args.dry_run)
         print("Instalador: {}".format(setup.name))
-    list_release()
+    finish_release(args.dry_run)
     return 0
 
 

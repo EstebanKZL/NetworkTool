@@ -169,9 +169,6 @@ class ScannerThread(QThread):
             except TypeError: ex.shutdown(wait=False)
             except Exception: pass
 
-    def _is_canceled(self) -> bool:
-        return self.canceled_flag
-
     def _tick(self):
         with self.lock:
             self._done += 1
